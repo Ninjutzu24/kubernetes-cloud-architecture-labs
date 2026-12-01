@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: s3-reader-sa
+  namespace: production
+  annotations:
+    ://amazonaws.com: arn:aws:iam::123456789012:role/eks-s3-readonly-role
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s3-worker-deployment
+  namespace: production
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: s3-worker
+  template:
+    metadata:
+      labels:
+        app: s3-worker
+    spec:
+      serviceAccountName: s3-reader-sa
+      containers:
+        - name: app
+          image: public.ecr.aws/amazonlinux/amazonlinux:2023
+          command: ["sleep", "3600"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
